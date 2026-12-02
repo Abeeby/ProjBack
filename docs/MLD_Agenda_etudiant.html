@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MLD : Agenda de l'étudiant</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; font-size: 10pt; }
+  h1 { font-size: 15pt; margin: 0 0 1mm 0; }
+  .sub { color: #555; margin-bottom: 3mm; }
+  .grid { position: relative; height: 112mm; }
+  .t { position: absolute; width: 50mm; border: 1.5px solid #1f3a5f; border-radius: 3px; background: #fff; }
+  .t h2 { margin: 0; font-size: 11pt; background: #1f3a5f; color: #fff; padding: 2mm 3mm; }
+  .t div { padding: 0.5mm 3mm; font-size: 9pt; border-top: 1px solid #e3e8ef; }
+  .pk { font-weight: bold; text-decoration: underline; }
+  .fk { color: #b3471d; }
+  .type { float: right; color: #777; font-size: 8.5pt; }
+  svg { position: absolute; left: 0; top: 0; }
+  .legend { font-size: 9.5pt; margin-top: 3mm; }
+  .legend span { margin-right: 8mm; }
+  .txt { font-family: Consolas, monospace; font-size: 10pt; background: #f4f6f9; padding: 3mm 4mm; border-radius: 3px; line-height: 1.4; margin-top: 2mm; }
+  .foot { font-size: 9pt; color: #555; margin-top: 2mm; }
+
+  .grid { position: static; height: auto; display: flex; flex-direction: column; align-items: center; }
+  .row { display: flex; justify-content: center; gap: 22mm; align-items: flex-start; }
+  .t { position: static; width: 64mm; }
+  .link { font-size: 9pt; color: #1f3a5f; text-align: center; padding: 1.5mm 0; }
+  .link b { display:block; font-size: 12pt; line-height: 1; }
+  .t div { white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>MLD : Agenda de l'étudiant</h1>
+<div class="sub">Modèle logique tiré du MCD (base MySQL <b>db_agenda_etudiant</b>)</div>
+
+<div class="grid">
+<div class="row"><div class="t">
+    <h2>etudiant</h2>
+    <div class="pk">id<span class="type">INT</span></div>
+    <div>nom<span class="type">VARCHAR(50)</span></div>
+    <div>prenom<span class="type">VARCHAR(50)</span></div>
+    <div>email (unique)<span class="type">VARCHAR(100)</span></div>
+    <div>mot_de_passe<span class="type">VARCHAR(255)</span></div>
+  </div></div>
+<div class="link"><b>|</b>1 étudiant possède 0 à n matières (matiere.etudiant_id)</div>
+<div class="row"><div class="t">
+    <h2>matiere</h2>
+    <div class="pk">id<span class="type">INT</span></div>
+    <div>code<span class="type">VARCHAR(20)</span></div>
+    <div>nom<span class="type">VARCHAR(100)</span></div>
+    <div class="fk">#etudiant_id<span class="type">INT</span></div>
+  </div></div>
+<div class="link"><b>|</b>1 matière a 0 à n notes, absences et créneaux (matiere_id)</div>
+<div class="row"><div class="t">
+    <h2>note</h2>
+    <div class="pk">id<span class="type">INT</span></div>
+    <div>valeur (1 à 6)<span class="type">DECIMAL(3,2)</span></div>
+    <div>sujet<span class="type">VARCHAR(100)</span></div>
+    <div>date<span class="type">DATE</span></div>
+    <div class="fk">#matiere_id<span class="type">INT</span></div>
+  </div><div class="t">
+    <h2>absence</h2>
+    <div class="pk">id<span class="type">INT</span></div>
+    <div>date<span class="type">DATE</span></div>
+    <div>motif<span class="type">VARCHAR(255)</span></div>
+    <div>periodes<span class="type">TINYINT</span></div>
+    <div class="fk">#matiere_id<span class="type">INT</span></div>
+  </div><div class="t">
+    <h2>creneau</h2>
+    <div class="pk">id<span class="type">INT</span></div>
+    <div>jour (1 à 5)<span class="type">TINYINT</span></div>
+    <div>heure_debut<span class="type">TIME</span></div>
+    <div>heure_fin<span class="type">TIME</span></div>
+    <div>salle<span class="type">VARCHAR(20)</span></div>
+    <div>prof<span class="type">VARCHAR(100)</span></div>
+    <div class="fk">#matiere_id<span class="type">INT</span></div>
+  </div></div>
+</div>
+
+<div class="legend">
+  <span><span class="pk">souligné</span> : clé primaire</span>
+  <span class="fk">#nom : clé étrangère</span>
+  <span>Suppression d'une matière : ses notes, absences et créneaux sont supprimés (cascade)</span>
+</div>
+
+<div class="txt">
+etudiant (<u>id</u>, nom, prenom, email, mot_de_passe)<br>
+matiere (<u>id</u>, code, nom, #etudiant_id)<br>
+note (<u>id</u>, valeur, sujet, date, #matiere_id)<br>
+absence (<u>id</u>, date, motif, periodes, #matiere_id)<br>
+creneau (<u>id</u>, jour, heure_debut, heure_fin, salle, prof, #matiere_id)
+</div>
+
+<div class="foot">Amin Torrisi, SI-CA2a. MLD dérivé du MCD de l'auteur, avec l'aide d'une IA (Claude).</div>
+</body>
+</html>
