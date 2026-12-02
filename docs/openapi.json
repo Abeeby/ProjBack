@@ -1,0 +1,1341 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Agenda de l'étudiant : API",
+    "version": "1.0.0",
+    "description": "API REST pour suivre ses matières, ses notes, ses absences et son horaire. Projet ProjBackend, SI-CA2a, CPNV. Auteur : Amin Torrisi."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Erreur": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Matière introuvable."
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Note supprimée."
+          }
+        }
+      },
+      "Etudiant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nom": {
+            "type": "string",
+            "example": "Torrisi"
+          },
+          "prenom": {
+            "type": "string",
+            "example": "Amin"
+          },
+          "email": {
+            "type": "string",
+            "example": "amin@example.ch"
+          }
+        }
+      },
+      "Matiere": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "code": {
+            "type": "string",
+            "example": "C295"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Réaliser le backend d'une application"
+          },
+          "moyenne": {
+            "type": "number",
+            "nullable": true,
+            "example": 5.17
+          },
+          "moyenne_arrondie": {
+            "type": "number",
+            "nullable": true,
+            "example": 5
+          },
+          "nb_notes": {
+            "type": "integer",
+            "example": 3
+          },
+          "periodes_absence": {
+            "type": "integer",
+            "example": 2
+          }
+        }
+      },
+      "MatiereEntree": {
+        "type": "object",
+        "required": [
+          "code",
+          "nom"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "C295"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Réaliser le backend d'une application"
+          }
+        }
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "valeur": {
+            "type": "number",
+            "example": 5.5
+          },
+          "sujet": {
+            "type": "string",
+            "example": "Test Express"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-02"
+          },
+          "matiere_id": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "NoteEntree": {
+        "type": "object",
+        "required": [
+          "valeur",
+          "sujet",
+          "date"
+        ],
+        "properties": {
+          "valeur": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 6,
+            "example": 5.5
+          },
+          "sujet": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Test Express"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-02"
+          }
+        }
+      },
+      "Absence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 4
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-25"
+          },
+          "motif": {
+            "type": "string",
+            "nullable": true,
+            "example": "Maladie"
+          },
+          "periodes": {
+            "type": "integer",
+            "example": 2
+          },
+          "matiere_id": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "AbsenceEntree": {
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-25"
+          },
+          "motif": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Maladie"
+          },
+          "periodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "default": 1,
+            "example": 2
+          }
+        }
+      },
+      "Creneau": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 2
+          },
+          "jour": {
+            "type": "integer",
+            "example": 3
+          },
+          "nom_jour": {
+            "type": "string",
+            "example": "mercredi"
+          },
+          "heure_debut": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "heure_fin": {
+            "type": "string",
+            "example": "09:35"
+          },
+          "salle": {
+            "type": "string",
+            "nullable": true,
+            "example": "C313"
+          },
+          "prof": {
+            "type": "string",
+            "nullable": true,
+            "example": "V. Seretan"
+          },
+          "matiere_id": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "CreneauEntree": {
+        "type": "object",
+        "required": [
+          "jour",
+          "heure_debut",
+          "heure_fin"
+        ],
+        "properties": {
+          "jour": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "1 = lundi, 5 = vendredi",
+            "example": 3
+          },
+          "heure_debut": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "heure_fin": {
+            "type": "string",
+            "example": "09:35"
+          },
+          "salle": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "C313"
+          },
+          "prof": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "V. Seretan"
+          }
+        }
+      }
+    },
+    "responses": {
+      "NonConnecte": {
+        "description": "Token manquant, invalide ou expiré",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erreur"
+            }
+          }
+        }
+      },
+      "Invalide": {
+        "description": "Données envoyées invalides",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erreur"
+            }
+          }
+        }
+      },
+      "Introuvable": {
+        "description": "Ressource introuvable (ou appartenant à un autre élève)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erreur"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "matiereId": {
+        "name": "matiereId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Id de la matière"
+      }
+    }
+  },
+  "paths": {
+    "/api/matieres/{matiereId}/absences": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Absences"
+        ],
+        "summary": "Lister les absences d'une matière",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Absences triées par date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Absence"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Absences"
+        ],
+        "summary": "Ajouter une absence",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbsenceEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Absence ajoutée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Absence"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    },
+    "/api/matieres/{matiereId}/absences/{absenceId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        },
+        {
+          "name": "absenceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "Id de l'absence"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Absences"
+        ],
+        "summary": "Voir une absence",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L'absence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Absence"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Absences"
+        ],
+        "summary": "Modifier une absence",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbsenceEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Absence modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Absence"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Absences"
+        ],
+        "summary": "Supprimer une absence",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Absence supprimée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    },
+    "/api/auth/inscription": {
+      "post": {
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Créer un compte élève",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nom",
+                  "prenom",
+                  "email",
+                  "mot_de_passe"
+                ],
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "example": "Torrisi"
+                  },
+                  "prenom": {
+                    "type": "string",
+                    "example": "Amin"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "amin@example.ch"
+                  },
+                  "mot_de_passe": {
+                    "type": "string",
+                    "minLength": 8,
+                    "example": "MotDePasse123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Compte créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Etudiant"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "409": {
+            "description": "Un compte existe déjà avec cet e-mail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/connexion": {
+      "post": {
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Se connecter et recevoir un token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "mot_de_passe"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "amin@example.ch"
+                  },
+                  "mot_de_passe": {
+                    "type": "string",
+                    "example": "MotDePasse123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Connexion réussie. Le token est à mettre dans l'en-tête Authorization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "etudiant": {
+                      "$ref": "#/components/schemas/Etudiant"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "description": "E-mail ou mot de passe incorrect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/moi": {
+      "get": {
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Voir son profil",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil de l'élève connecté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Etudiant"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          }
+        }
+      }
+    },
+    "/api/matieres/{matiereId}/creneaux": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Créneaux"
+        ],
+        "summary": "Lister les créneaux d'une matière",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Créneaux triés par jour puis par heure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Creneau"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Créneaux"
+        ],
+        "summary": "Ajouter un créneau à l'horaire",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreneauEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créneau ajouté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creneau"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    },
+    "/api/matieres/{matiereId}/creneaux/{creneauId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        },
+        {
+          "name": "creneauId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "Id du créneau"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Créneaux"
+        ],
+        "summary": "Voir un créneau",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le créneau",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creneau"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Créneaux"
+        ],
+        "summary": "Modifier un créneau",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreneauEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Créneau modifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creneau"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Créneaux"
+        ],
+        "summary": "Supprimer un créneau",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Créneau supprimé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    },
+    "/api/horaire": {
+      "get": {
+        "tags": [
+          "Créneaux"
+        ],
+        "summary": "Voir son horaire de la semaine (vue calendrier)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tous les créneaux, du lundi au vendredi, avec la matière",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/Creneau"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "matiere_code": {
+                            "type": "string",
+                            "example": "C295"
+                          },
+                          "matiere_nom": {
+                            "type": "string",
+                            "example": "Réaliser le backend d'une application"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          }
+        }
+      }
+    },
+    "/api/matieres": {
+      "get": {
+        "tags": [
+          "Matières"
+        ],
+        "summary": "Lister ses matières (avec moyenne et absences)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des matières, triées par code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Matiere"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Matières"
+        ],
+        "summary": "Créer une matière",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatiereEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Matière créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Matiere"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "409": {
+            "description": "L'élève a déjà une matière avec ce code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matieres/{matiereId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Matières"
+        ],
+        "summary": "Voir une matière et son bilan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La matière",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Matiere"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Matières"
+        ],
+        "summary": "Modifier une matière",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatiereEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matière modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Matiere"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          },
+          "409": {
+            "description": "L'élève a déjà une autre matière avec ce code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Matières"
+        ],
+        "summary": "Supprimer une matière (et ses notes, absences, créneaux)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matière supprimée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    },
+    "/api/matieres/{matiereId}/notes": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Lister les notes d'une matière",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notes triées par date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Note"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Ajouter une note",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Note ajoutée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    },
+    "/api/matieres/{matiereId}/notes/{noteId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/matiereId"
+        },
+        {
+          "name": "noteId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "Id de la note"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Voir une note",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Modifier une note",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteEntree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Note modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalide"
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notes"
+        ],
+        "summary": "Supprimer une note",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Note supprimée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NonConnecte"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          }
+        }
+      }
+    }
+  },
+  "tags": []
+}
