@@ -1,0 +1,15 @@
+# Dépendances (réinstallées avec npm install)
+node_modules/
+
+# Secrets : mot de passe MySQL et secret des tokens
+.env
+
+# Fichiers de l'éditeur et du système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Journaux
+npm-debug.log*
