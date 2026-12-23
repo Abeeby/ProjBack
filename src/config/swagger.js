@@ -146,7 +146,7 @@ const options = {
             },
         },
     },
-.replaceAll('\\', '/')    apis: [path.join(__dirname, '..', 'routes', '*.js')],
+    apis: [path.join(__dirname, '..', 'routes', '*.js').replaceAll('\\', '/')],
 };
 
 module.exports = swaggerJsdoc(options);
