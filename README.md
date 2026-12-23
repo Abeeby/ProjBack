@@ -95,11 +95,11 @@ src/
   utils/                 Validation, contrôle de propriété, classe ApiError
 database/                Script de création de la base et données de démo
 postman/                 Collection de tests et environnement
-docs/                    Cahier des charges, MCD, MLD, openapi.json
+docs/                    Cahier des charges, MCD, MLD, journal de travail, openapi.json
 scripts/export-docs.js   « npm run docs » : écrit docs/openapi.json
 ```
 
-Un élève est trouvé grâce à son token, et **chaque requête SQL filtre sur son id** (`etudiant_id`). C'est ce qui l'empêche de voir les données d'un autre élève.
+Un élève est trouvé grâce à son token, et **chaque route ne donne accès qu'à ses données** : soit la requête SQL filtre sur son id (`etudiant_id`), soit l'API vérifie d'abord que la donnée lui appartient. C'est ce qui l'empêche de voir les données d'un autre élève.
 
 ---
 
@@ -107,7 +107,7 @@ Un élève est trouvé grâce à son token, et **chaque requête SQL filtre sur 
 
 - Mots de passe hachés avec **bcrypt**, jamais renvoyés par l'API.
 - Tokens signés avec `JWT_SECRET` (dans le `.env`, jamais sur GitHub), valables 8 h.
-- Requêtes SQL **préparées** (`?`) : pas d'injection SQL possible.
+- Requêtes SQL avec des **paramètres** (`?`) : mysql2 échappe les valeurs, ce qui protège des injections SQL.
 - Message identique pour un e-mail inconnu et un mauvais mot de passe.
 
 ---
